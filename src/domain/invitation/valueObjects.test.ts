@@ -1,9 +1,9 @@
-import { describe, test, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import { InvitationId } from "./valueObjects.js";
 
 describe("招待ドメイン ValueObjects", () => {
   describe("InvitationId", () => {
-    test("有効なUUID形式の場合は成功する", () => {
+    it("有効なUUID形式の場合は成功する", () => {
       const validUuid = "11111111-1111-4111-8111-111111111111";
       const result = InvitationId(validUuid);
 
@@ -13,7 +13,7 @@ describe("招待ドメイン ValueObjects", () => {
       }
     });
 
-    test.each([
+    it.each([
       ["空文字", ""],
       ["UUIDではない文字列", "invalid-uuid-string"],
       ["桁数が足りない", "11111111-1111-1111-1111-111"],
