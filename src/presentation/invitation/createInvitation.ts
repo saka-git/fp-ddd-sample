@@ -12,10 +12,10 @@ import {
 import { checkAlreadyMember } from "../../infrastructure/member/repository.js";
 import { getCompanyName } from "../../infrastructure/company/repository.js";
 import { hashToken } from "../../infrastructure/invitation/hashToken.js";
-import { db } from "../../db/client.js";
+import type { DbClient } from "../../db/client.js";
 
 type CreateInvitationResponse = {
-  id: string; // Honoの型がInvitationId->stringになる
+  id: string;
 };
 
 const createInvitationSchema = z.object({
@@ -23,53 +23,54 @@ const createInvitationSchema = z.object({
   email: z.string(),
 });
 
-export const createInvitationRoute = new Hono().post(
-  "/",
-  zValidator("json", createInvitationSchema),
-  async (c) => {
-    const input = c.req.valid("json");
-    const now = new Date();
-    const deps = {
-      findLatestInvitation: findLatestInvitation(db),
-      checkAlreadyMember: checkAlreadyMember(db),
-      getCompanyName: getCompanyName(db),
-      hashToken,
-      now,
-    };
-    const save = saveInvitation(db);
+export const createCreateInvitationRoute = (db: DbClient) =>
+  new Hono().post(
+    "/",
+    zValidator("json", createInvitationSchema),
+    async (c) => {
+      const input = c.req.valid("json");
+      const now = new Date();
+      const deps = {
+        findLatestInvitation: findLatestInvitation(db),
+        checkAlreadyMember: checkAlreadyMember(db),
+        getCompanyName: getCompanyName(db),
+        hashToken,
+        now,
+      };
+      const save = saveInvitation(db);
 
-    const result = await okAsync({
-      kind: "Unvalidated" as const,
-      input: {
-        invitationId: randomUUID(),
-        companyId: input.companyId,
-        email: input.email,
-        token: randomBytes(32).toString("base64url"),
-      },
-    })
-      .andThen(createWorkflow(deps))
-      .andThen(save);
+      const result = await okAsync({
+        kind: "Unvalidated" as const,
+        input: {
+          invitationId: randomUUID(),
+          companyId: input.companyId,
+          email: input.email,
+          token: randomBytes(32).toString("base64url"),
+        },
+      })
+        .andThen(createWorkflow(deps))
+        .andThen(save);
 
-    return result.match(
-      (saved) =>
-        c.json<CreateInvitationResponse>(
-          { id: saved.invitation.invitationId },
-          201
-        ),
-      (error) => {
-        switch (error.kind) {
-          case "ValidationError":
-            return c.json({ message: error.message }, 400);
-          case "CompanyNotFoundError":
-            return c.json({ message: error.message }, 404);
-          case "AlreadyInvitedError":
-          case "AlreadyMemberError":
-            return c.json({ message: error.message }, 409);
-          case "RepositoryError":
-          case "DataInconsistencyError":
-            return c.json({ message: "Internal Server Error" }, 500);
+      return result.match(
+        (saved) =>
+          c.json<CreateInvitationResponse>(
+            { id: saved.invitation.invitationId },
+            201
+          ),
+        (error) => {
+          switch (error.kind) {
+            case "ValidationError":
+              return c.json({ message: error.message }, 400);
+            case "CompanyNotFoundError":
+              return c.json({ message: error.message }, 404);
+            case "AlreadyInvitedError":
+            case "AlreadyMemberError":
+              return c.json({ message: error.message }, 409);
+            case "RepositoryError":
+            case "DataInconsistencyError":
+              return c.json({ message: "Internal Server Error" }, 500);
+          }
         }
-      }
-    );
-  }
-);
+      );
+    }
+  );
