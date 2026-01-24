@@ -19,33 +19,41 @@ import { CompanyId, CompanyName } from "../company/valueObjects.js";
 // =============================================================================
 
 // 共通プロパティ（Base）
-type InvitationBase = {
+type InvitationBase = Readonly<{
   invitationId: InvitationId;
   companyId: CompanyId;
   inviteeEmail: InviteeEmail;
   tokenHash: InvitationTokenHash;
-};
+}>;
 
 // 各ステート定義
-export type ActiveInvitation = InvitationBase & {
-  kind: "ActiveInvitation";
-  expiresAt: InvitationExpiresAt;
-};
+export type ActiveInvitation = Readonly<
+  InvitationBase & {
+    kind: "ActiveInvitation";
+    expiresAt: InvitationExpiresAt;
+  }
+>;
 
-export type ExpiredInvitation = InvitationBase & {
-  kind: "ExpiredInvitation";
-  expiresAt: InvitationExpiresAt;
-};
+export type ExpiredInvitation = Readonly<
+  InvitationBase & {
+    kind: "ExpiredInvitation";
+    expiresAt: InvitationExpiresAt;
+  }
+>;
 
-export type AcceptedInvitation = InvitationBase & {
-  kind: "AcceptedInvitation";
-  acceptedAt: InvitationAcceptedAt;
-};
+export type AcceptedInvitation = Readonly<
+  InvitationBase & {
+    kind: "AcceptedInvitation";
+    acceptedAt: InvitationAcceptedAt;
+  }
+>;
 
-export type RevokedInvitation = InvitationBase & {
-  kind: "RevokedInvitation";
-  revokedAt: InvitationRevokedAt;
-};
+export type RevokedInvitation = Readonly<
+  InvitationBase & {
+    kind: "RevokedInvitation";
+    revokedAt: InvitationRevokedAt;
+  }
+>;
 
 // Union型
 export type Invitation =
@@ -55,7 +63,7 @@ export type Invitation =
   | RevokedInvitation;
 
 // DBレコード型
-export type InvitationRecord = {
+export type InvitationRecord = Readonly<{
   id: string;
   companyId: string;
   email: string;
@@ -63,16 +71,16 @@ export type InvitationRecord = {
   expiresAt: Date;
   acceptedAt: Date | null;
   revokedAt: Date | null;
-};
+}>;
 
 // コマンド型
-export type SendInvitationEmailCommand = {
+export type SendInvitationEmailCommand = Readonly<{
   invitationId: InvitationId;
   to: InviteeEmail;
   companyName: CompanyName;
   tokenPlain: InvitationTokenPlain;
   expiresAt: InvitationExpiresAt;
-};
+}>;
 
 // エラー型定義
 export type InvitationValidationError =

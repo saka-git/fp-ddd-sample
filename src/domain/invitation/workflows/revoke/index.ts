@@ -13,29 +13,29 @@ import type {
 // =============================================================================
 
 // 入力（Input）
-export type Unvalidated = {
+export type Unvalidated = Readonly<{
   kind: "Unvalidated";
-  input: {
+  input: Readonly<{
     invitationId: string;
-  };
-};
+  }>;
+}>;
 
 // 依存関係（Dependencies）
-export type WorkflowDeps = {
+export type WorkflowDeps = Readonly<{
   getInvitationById: GetInvitationById;
   now: Date;
-};
+}>;
 
 // 最終的な出力（Output）
-export type Revoked = {
+export type Revoked = Readonly<{
   kind: "Revoked";
   invitation: RevokedInvitation;
-};
+}>;
 
-export type InvitationRevoked = {
+export type InvitationRevoked = Readonly<{
   kind: "InvitationRevoked";
   invitation: RevokedInvitation;
-};
+}>;
 
 // 発生しうるエラー全体（Error Union）
 export type WorkflowError =
@@ -52,30 +52,30 @@ export type Workflow = (
 // =============================================================================
 
 // 詳細エラー定義
-type NotActiveInvitationError = {
+type NotActiveInvitationError = Readonly<{
   kind: "NotActiveInvitationError";
   message: string;
-};
+}>;
 
 type RevokeValidationError = DomainValueError;
 
 // 中間状態（State Definitions）
-type Validated = {
+type Validated = Readonly<{
   kind: "Validated";
-  input: {
+  input: Readonly<{
     invitationId: InvitationId;
-  };
-};
+  }>;
+}>;
 
-type InvitationFetched = {
+type InvitationFetched = Readonly<{
   kind: "InvitationFetched";
   invitation: Invitation;
-};
+}>;
 
-type ActiveConfirmed = {
+type ActiveConfirmed = Readonly<{
   kind: "ActiveConfirmed";
   invitation: ActiveInvitation;
-};
+}>;
 
 // =============================================================================
 // [3] Implementations (実装)

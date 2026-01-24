@@ -32,10 +32,10 @@ export type CheckAlreadyMember = (
   inviteeEmail: InviteeEmail
 ) => ResultAsync<boolean, RepositoryError>;
 
-export type CompanyNotFoundError = {
+export type CompanyNotFoundError = Readonly<{
   kind: "CompanyNotFoundError";
   message: string;
-};
+}>;
 
 export type GetCompanyNameError =
   | RepositoryError
@@ -46,10 +46,10 @@ export type GetCompanyName = (
   companyId: CompanyId
 ) => ResultAsync<CompanyName, GetCompanyNameError>;
 
-export type InvitationNotFoundError = {
+export type InvitationNotFoundError = Readonly<{
   kind: "InvitationNotFoundError";
   message: string;
-};
+}>;
 
 export type GetInvitationByIdError =
   | RepositoryError

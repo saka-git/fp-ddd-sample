@@ -25,36 +25,36 @@ import { calcExpirationDate } from "../../rules/expiration.js";
 // =============================================================================
 
 // 入力（Input）
-export type Unvalidated = {
+export type Unvalidated = Readonly<{
   kind: "Unvalidated";
-  input: {
+  input: Readonly<{
     invitationId: string;
     companyId: string;
     email: string;
     token: string;
-  };
-};
+  }>;
+}>;
 
 // 依存関係（Dependencies）
-export type WorkflowDeps = {
+export type WorkflowDeps = Readonly<{
   findLatestInvitation: FindLatestInvitation;
   checkAlreadyMember: CheckAlreadyMember;
   getCompanyName: GetCompanyName;
   hashToken: HashToken;
   now: Date;
-};
+}>;
 
 // 最終的な出力（Output）
-export type EmailCommandAttached = {
+export type EmailCommandAttached = Readonly<{
   kind: "EmailCommandAttached";
   invitation: ActiveInvitation;
   sendEmailCommand: SendInvitationEmailCommand;
-};
+}>;
 
-export type InvitationSaved = {
+export type InvitationSaved = Readonly<{
   kind: "InvitationSaved";
   invitation: ActiveInvitation;
-};
+}>;
 
 // 発生しうるエラー全体（Error Union）
 export type WorkflowError =
@@ -71,20 +71,20 @@ export type Workflow = (
 // =============================================================================
 
 // 詳細エラー定義
-type AlreadyInvitedError = {
+type AlreadyInvitedError = Readonly<{
   kind: "AlreadyInvitedError";
   message: string;
-};
+}>;
 
-type AlreadyMemberError = {
+type AlreadyMemberError = Readonly<{
   kind: "AlreadyMemberError";
   message: string;
-};
+}>;
 
-type ValidationError = {
+type ValidationError = Readonly<{
   kind: "ValidationError";
   message: string;
-};
+}>;
 
 const toValidationError = (error: DomainValueError): ValidationError => ({
   kind: "ValidationError",
@@ -99,31 +99,31 @@ type CheckDuplicateError =
 type CreateSendEmailCommandError = GetCompanyNameError;
 
 // 中間状態（State Definitions）
-type Validated = {
+type Validated = Readonly<{
   kind: "Validated";
-  input: {
+  input: Readonly<{
     invitationId: InvitationId;
     companyId: CompanyId;
     inviteeEmail: InviteeEmail;
     tokenPlain: InvitationTokenPlain;
-  };
-};
+  }>;
+}>;
 
-type DuplicateChecked = {
+type DuplicateChecked = Readonly<{
   kind: "DuplicateChecked";
-  input: {
+  input: Readonly<{
     invitationId: InvitationId;
     companyId: CompanyId;
     inviteeEmail: InviteeEmail;
     tokenPlain: InvitationTokenPlain;
-  };
-};
+  }>;
+}>;
 
-type InvitationCreated = {
+type InvitationCreated = Readonly<{
   kind: "InvitationCreated";
   invitation: ActiveInvitation;
   tokenPlain: InvitationTokenPlain;
-};
+}>;
 
 // =============================================================================
 // [3] Implementations (実装)
