@@ -88,7 +88,7 @@ type ValidationError = {
 
 const toValidationError = (error: DomainValueError): ValidationError => ({
   kind: "ValidationError",
-  message: `${error.field}: ${error.reason} (value: ${error.value})`,
+  message: error.message,
 });
 
 type CheckDuplicateError =

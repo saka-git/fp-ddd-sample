@@ -18,9 +18,7 @@ export const InvitationId = (
     ? ok(input as InvitationId)
     : err({
         kind: "DomainValueError",
-        field: "InvitationId",
-        value: input,
-        reason: "UUID形式である必要があります",
+        message: `InvitationId: UUID形式である必要があります (value: ${input})`,
       });
 
 // =============================================================================
@@ -35,9 +33,7 @@ export const InviteeEmail = (
     ? ok(input as InviteeEmail)
     : err({
         kind: "DomainValueError",
-        field: "InviteeEmail",
-        value: input,
-        reason: "有効なメールアドレス形式である必要があります",
+        message: `InviteeEmail: 有効なメールアドレス形式である必要があります (value: ${input})`,
       });
 
 export type InvitationTokenPlain = Brand<string, "InvitationTokenPlain">;
@@ -48,9 +44,7 @@ export const InvitationTokenPlain = (
     ? ok(input as InvitationTokenPlain)
     : err({
         kind: "DomainValueError",
-        field: "InvitationTokenPlain",
-        value: `(length: ${input.length})`,
-        reason: "10文字より長い必要があります",
+        message: `InvitationTokenPlain: 10文字より長い必要があります (length: ${input.length})`,
       });
 
 export type InvitationTokenHash = Brand<string, "InvitationTokenHash">;
@@ -61,9 +55,7 @@ export const InvitationTokenHash = (
     ? ok(input as InvitationTokenHash)
     : err({
         kind: "DomainValueError",
-        field: "InvitationTokenHash",
-        value: `(length: ${input.length})`,
-        reason: "64文字の16進数である必要があります",
+        message: `InvitationTokenHash: 64文字の16進数である必要があります (length: ${input.length})`,
       });
 
 // =============================================================================
@@ -78,9 +70,7 @@ export const InvitationExpiresAt = (
     ? ok(input as InvitationExpiresAt)
     : err({
         kind: "DomainValueError",
-        field: "InvitationExpiresAt",
-        value: String(input),
-        reason: "有効な日付である必要があります",
+        message: `InvitationExpiresAt: 有効な日付である必要があります (value: ${String(input)})`,
       });
 
 export type InvitationAcceptedAt = Brand<Date, "InvitationAcceptedAt">;
@@ -91,9 +81,7 @@ export const InvitationAcceptedAt = (
     ? ok(input as InvitationAcceptedAt)
     : err({
         kind: "DomainValueError",
-        field: "InvitationAcceptedAt",
-        value: String(input),
-        reason: "有効な日付である必要があります",
+        message: `InvitationAcceptedAt: 有効な日付である必要があります (value: ${String(input)})`,
       });
 
 export type InvitationRevokedAt = Brand<Date, "InvitationRevokedAt">;
@@ -104,7 +92,5 @@ export const InvitationRevokedAt = (
     ? ok(input as InvitationRevokedAt)
     : err({
         kind: "DomainValueError",
-        field: "InvitationRevokedAt",
-        value: String(input),
-        reason: "有効な日付である必要があります",
+        message: `InvitationRevokedAt: 有効な日付である必要があります (value: ${String(input)})`,
       });

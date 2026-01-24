@@ -12,9 +12,7 @@ export const CompanyId = (input: string): Result<CompanyId, DomainValueError> =>
     ? ok(input as CompanyId)
     : err({
         kind: "DomainValueError",
-        field: "CompanyId",
-        value: input,
-        reason: "UUID形式である必要があります",
+        message: `CompanyId: UUID形式である必要があります (value: ${input})`,
       });
 
 export type CompanyName = Brand<string, "CompanyName">;
@@ -25,17 +23,13 @@ export const CompanyName = (
   if (trimmed.length === 0) {
     return err({
       kind: "DomainValueError",
-      field: "CompanyName",
-      value: input,
-      reason: "空にできません",
+      message: `CompanyName: 空にできません (value: ${input})`,
     });
   }
   if (trimmed.length > 100) {
     return err({
       kind: "DomainValueError",
-      field: "CompanyName",
-      value: `(length: ${trimmed.length})`,
-      reason: "100文字以内である必要があります",
+      message: `CompanyName: 100文字以内である必要があります (length: ${trimmed.length})`,
     });
   }
   return ok(trimmed as CompanyName);

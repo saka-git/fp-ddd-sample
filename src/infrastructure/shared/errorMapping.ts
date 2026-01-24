@@ -10,5 +10,5 @@ export const mapDomainValueToDataInconsistency = (
   error: DomainValueError
 ): DataInconsistencyError => ({
   kind: "DataInconsistencyError",
-  message: `${error.field}: ${error.reason}`,
+  message: error.message,
 });

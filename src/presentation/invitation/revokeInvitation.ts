@@ -42,7 +42,7 @@ export const revokeInvitationRoute = new Hono().post(
       (error) => {
         switch (error.kind) {
           case "DomainValueError":
-            return c.json({ message: `${error.field}: ${error.reason}` }, 400);
+            return c.json({ message: error.message }, 400);
           case "InvitationNotFoundError":
             return c.json({ message: error.message }, 404);
           case "NotActiveInvitationError":

@@ -10,7 +10,5 @@ export type DataInconsistencyError = {
 
 export type DomainValueError = {
   kind: "DomainValueError";
-  field: string;
-  value: string;
-  reason: string;
+  message: string;
 };
