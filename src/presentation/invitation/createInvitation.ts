@@ -5,17 +5,24 @@ import { zValidator } from "@hono/zod-validator";
 import { okAsync } from "neverthrow";
 
 import { workflow as createWorkflow } from "../../domain/invitation/workflows/create/index.js";
-import {
-  findLatestInvitation,
-  saveInvitation,
-} from "../../infrastructure/invitation/repository.js";
-import { checkAlreadyMember } from "../../infrastructure/member/repository.js";
-import { getCompanyName } from "../../infrastructure/company/repository.js";
-import { hashToken } from "../../infrastructure/invitation/hashToken.js";
-import type { DbClient } from "../../db/client.js";
+import type {
+  FindLatestInvitation,
+  CheckAlreadyMember,
+  GetCompanyName,
+  HashToken,
+  SaveInvitation,
+} from "../../domain/invitation/ports.js";
 
 type CreateInvitationResponse = {
   id: string;
+};
+
+export type CreateInvitationDeps = {
+  findLatestInvitation: FindLatestInvitation;
+  checkAlreadyMember: CheckAlreadyMember;
+  getCompanyName: GetCompanyName;
+  hashToken: HashToken;
+  saveInvitation: SaveInvitation;
 };
 
 const createInvitationSchema = z.object({
@@ -23,21 +30,20 @@ const createInvitationSchema = z.object({
   email: z.string(),
 });
 
-export const createCreateInvitationRoute = (db: DbClient) =>
+export const createCreateInvitationRoute = (deps: CreateInvitationDeps) =>
   new Hono().post(
     "/",
     zValidator("json", createInvitationSchema),
     async (c) => {
       const input = c.req.valid("json");
       const now = new Date();
-      const deps = {
-        findLatestInvitation: findLatestInvitation(db),
-        checkAlreadyMember: checkAlreadyMember(db),
-        getCompanyName: getCompanyName(db),
-        hashToken,
+      const workflowDeps = {
+        findLatestInvitation: deps.findLatestInvitation,
+        checkAlreadyMember: deps.checkAlreadyMember,
+        getCompanyName: deps.getCompanyName,
+        hashToken: deps.hashToken,
         now,
       };
-      const save = saveInvitation(db);
 
       const result = await okAsync({
         kind: "Unvalidated" as const,
@@ -48,8 +54,8 @@ export const createCreateInvitationRoute = (db: DbClient) =>
           token: randomBytes(32).toString("base64url"),
         },
       })
-        .andThen(createWorkflow(deps))
-        .andThen(save);
+        .andThen(createWorkflow(workflowDeps))
+        .andThen(deps.saveInvitation);
 
       return result.match(
         (saved) =>

@@ -6,28 +6,31 @@ import {
   workflow as revokeWorkflow,
   type Unvalidated as RevokeUnvalidated,
 } from "../../domain/invitation/workflows/revoke/index.js";
-import {
-  getInvitationById,
-  updateInvitationAsRevoked,
-} from "../../infrastructure/invitation/repository.js";
-import type { DbClient } from "../../db/client.js";
+import type {
+  GetInvitationById,
+  SaveRevokedInvitation,
+} from "../../domain/invitation/ports.js";
+
+export type RevokeInvitationDeps = {
+  getInvitationById: GetInvitationById;
+  saveRevokedInvitation: SaveRevokedInvitation;
+};
 
 const invitationIdParamSchema = z.object({
   invitationId: z.string(),
 });
 
-export const createRevokeInvitationRoute = (db: DbClient) =>
+export const createRevokeInvitationRoute = (deps: RevokeInvitationDeps) =>
   new Hono().post(
     "/:invitationId/revoke",
     zValidator("param", invitationIdParamSchema),
     async (c) => {
       const { invitationId } = c.req.valid("param");
       const now = new Date();
-      const deps = {
-        getInvitationById: getInvitationById(db),
+      const workflowDeps = {
+        getInvitationById: deps.getInvitationById,
         now,
       };
-      const saveRevoked = updateInvitationAsRevoked(db);
 
       const command: RevokeUnvalidated = {
         kind: "Unvalidated",
@@ -36,7 +39,9 @@ export const createRevokeInvitationRoute = (db: DbClient) =>
         },
       };
 
-      const result = await revokeWorkflow(deps)(command).andThen(saveRevoked);
+      const result = await revokeWorkflow(workflowDeps)(command).andThen(
+        deps.saveRevokedInvitation
+      );
 
       return result.match(
         () => c.body(null, 204),
