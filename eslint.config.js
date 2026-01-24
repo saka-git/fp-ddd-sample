@@ -14,6 +14,21 @@ export default defineConfig(
     },
     rules: {
       "@typescript-eslint/switch-exhaustiveness-check": "error",
+      // as キャストを禁止（as const は許可）
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "TSAsExpression:not([typeAnnotation.typeName.name='const'])",
+          message: "Type assertions using 'as' are not allowed. Use valueObjects.ts for branded types.",
+        },
+      ],
+    },
+  },
+  // valueObjects.ts のみ as キャストを許可
+  {
+    files: ["**/valueObjects.ts"],
+    rules: {
+      "no-restricted-syntax": "off",
     },
   },
   {
