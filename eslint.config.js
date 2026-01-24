@@ -31,6 +31,15 @@ export default defineConfig(
       "no-restricted-syntax": "off",
     },
   },
+  // テストファイルでは unsafe 系ルールを緩和
+  {
+    files: ["**/*.test.ts"],
+    rules: {
+      "no-restricted-syntax": "off",
+      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-member-access": "off",
+    },
+  },
   {
     ignores: ["dist/**", "node_modules/**", "drizzle/**", "eslint.config.js"],
   }
