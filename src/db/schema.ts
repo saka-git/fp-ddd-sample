@@ -1,3 +1,4 @@
+// DB構造は意図的に簡略化しています。
 import {
   sqliteTable,
   text,
