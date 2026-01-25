@@ -1,3 +1,15 @@
+/**
+ * 招待（Invitation）ドメインモデル
+ *
+ * ## Readonly の適用方針
+ * すべての型に Readonly を付与することは現実的に難しいため、
+ * 以下の方針で不変性を担保しています：
+ * - models.ts: ドメインモデル（エンティティ、集約）の型定義
+ * - workflows/: ワークフロー内の状態遷移を表す型定義
+ *
+ * これらはドメインロジックの中核であり、意図しない変更を防ぐために
+ * Readonly を明示的に付与しています。
+ */
 import { Result, safeTry, ok, err } from "neverthrow";
 import type {
   DataInconsistencyError,
