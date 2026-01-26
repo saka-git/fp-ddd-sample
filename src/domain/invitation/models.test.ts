@@ -1,8 +1,8 @@
 import { describe, it, expect, assert } from "vitest";
 import { randomUUID } from "node:crypto";
-import { reconstructInvitation, type InvitationRecord } from "./models.js";
+import { Invitation, type InvitationRecord } from "./models.js";
 
-describe("reconstructInvitation", () => {
+describe("Invitation", () => {
   // テストの基準日時
   const NOW = new Date("2023-01-01T10:00:00Z");
 
@@ -29,7 +29,7 @@ describe("reconstructInvitation", () => {
         });
 
         // ResultがErrならここで例外が投げられテストが失敗する (Fail Fast)
-        const invitation = reconstructInvitation(record, NOW)._unsafeUnwrap();
+        const invitation = Invitation(record, NOW)._unsafeUnwrap();
 
         // アサーションで型を絞り込む
         assert(invitation.kind === "ActiveInvitation");
@@ -45,7 +45,7 @@ describe("reconstructInvitation", () => {
           expiresAt: NOW, // 境界値（現在時刻ちょうどは期限切れ扱い）
         });
 
-        const invitation = reconstructInvitation(record, NOW)._unsafeUnwrap();
+        const invitation = Invitation(record, NOW)._unsafeUnwrap();
 
         assert(invitation.kind === "ExpiredInvitation");
         expect(invitation.expiresAt).toEqual(record.expiresAt);
@@ -60,7 +60,7 @@ describe("reconstructInvitation", () => {
           acceptedAt: new Date("2023-01-01T09:00:00Z"), // 承認済み
         });
 
-        const invitation = reconstructInvitation(record, NOW)._unsafeUnwrap();
+        const invitation = Invitation(record, NOW)._unsafeUnwrap();
 
         assert(invitation.kind === "AcceptedInvitation");
         expect(invitation.acceptedAt).toEqual(record.acceptedAt);
@@ -75,7 +75,7 @@ describe("reconstructInvitation", () => {
           revokedAt: new Date("2023-01-01T09:00:00Z"), // 無効化済み
         });
 
-        const invitation = reconstructInvitation(record, NOW)._unsafeUnwrap();
+        const invitation = Invitation(record, NOW)._unsafeUnwrap();
 
         assert(invitation.kind === "RevokedInvitation");
         expect(invitation.revokedAt).toEqual(record.revokedAt);
@@ -92,7 +92,7 @@ describe("reconstructInvitation", () => {
 
       // エラーを期待する場合: _unsafeUnwrapErr() を使う
       // ResultがOk（成功）ならここで例外が投げられテストが失敗する
-      const error = reconstructInvitation(record, NOW)._unsafeUnwrapErr();
+      const error = Invitation(record, NOW)._unsafeUnwrapErr();
 
       expect(error.kind).toBe("DataInconsistencyError");
       expect(error.message).toContain("has both revokedAt and acceptedAt");
@@ -105,7 +105,7 @@ describe("reconstructInvitation", () => {
         email: "invalid-email-format",
       });
 
-      const error = reconstructInvitation(record, NOW)._unsafeUnwrapErr();
+      const error = Invitation(record, NOW)._unsafeUnwrapErr();
 
       expect(error.kind).toBe("DomainValueError");
       expect(error.message).toContain("InviteeEmail");
@@ -116,7 +116,7 @@ describe("reconstructInvitation", () => {
         id: "not-a-uuid",
       });
 
-      const error = reconstructInvitation(record, NOW)._unsafeUnwrapErr();
+      const error = Invitation(record, NOW)._unsafeUnwrapErr();
 
       expect(error.kind).toBe("DomainValueError");
       expect(error.message).toContain("InvitationId");

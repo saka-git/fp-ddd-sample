@@ -103,7 +103,7 @@ export type InvitationValidationError =
 // [2] Factory (DB復元ロジック)
 // =============================================================================
 
-export const reconstructInvitation = (
+export const Invitation = (
   record: InvitationRecord,
   now: Date
 ): Result<Invitation, InvitationValidationError> => {

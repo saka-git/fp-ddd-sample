@@ -2,7 +2,7 @@ import { ResultAsync, err, okAsync } from "neverthrow";
 import { and, eq, desc } from "drizzle-orm";
 import type { DbClient } from "../../db/client.js";
 import * as schema from "../../db/schema.js";
-import { reconstructInvitation } from "../../domain/invitation/models.js";
+import { Invitation } from "../../domain/invitation/models.js";
 import type { RepositoryError } from "../../domain/shared/errors.js";
 import type {
   FindLatestInvitation,
@@ -35,7 +35,7 @@ export const findLatestInvitation =
       const row = rows[0];
       if (!row) return okAsync(null);
 
-      return reconstructInvitation(row, now).mapErr((e) =>
+      return Invitation(row, now).mapErr((e) =>
         e.kind === "DomainValueError" ? mapDomainValueToDataInconsistency(e) : e
       );
     });
@@ -98,7 +98,7 @@ export const getInvitationById =
         });
       }
 
-      return reconstructInvitation(
+      return Invitation(
         {
           id: row.id,
           companyId: row.companyId,
